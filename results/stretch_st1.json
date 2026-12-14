@@ -1,0 +1,57 @@
+{
+  "task": "ST1",
+  "data": "D:\\Ai_in_Action\\K5-L3B-Track4-DAY27-NguyenAnhTu-2A202604088-SyntheticSim2Real\\data\\my_data",
+  "tuning": {
+    "min_iou": 0.75,
+    "min_score": 0.7,
+    "max_ghosts": 0,
+    "audit_kept": 38,
+    "audit_total": 60,
+    "clean_precision_kept": 1.0,
+    "grid_combinations": 392
+  },
+  "comparison_alpha": 0.2,
+  "results": {
+    "default": {
+      "trust_kept": 445,
+      "trust_report": {
+        "total": 640,
+        "kept": 445,
+        "retention_rate": 0.6953125,
+        "dropped_missing": 65,
+        "dropped_low_iou": 65,
+        "dropped_ghost": 65
+      },
+      "curated_after_decontam": 327,
+      "dedup_stats": {
+        "candidates_in": 445,
+        "dropped_val_leak": 25,
+        "dropped_duplicate": 93,
+        "kept_final": 327
+      },
+      "night_rain_recall": 0.9166666666666666,
+      "day_clear_f1": 0.9369863013698629
+    },
+    "tuned": {
+      "trust_kept": 440,
+      "trust_report": {
+        "total": 640,
+        "kept": 440,
+        "retention_rate": 0.6875,
+        "dropped_missing": 65,
+        "dropped_low_iou": 70,
+        "dropped_ghost": 65
+      },
+      "curated_after_decontam": 322,
+      "dedup_stats": {
+        "candidates_in": 440,
+        "dropped_val_leak": 25,
+        "dropped_duplicate": 93,
+        "kept_final": 322
+      },
+      "night_rain_recall": 0.9166666666666666,
+      "day_clear_f1": 0.9369863013698629
+    }
+  },
+  "night_rain_recall_delta_tuned_minus_default": 0.0
+}

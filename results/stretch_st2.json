@@ -1,0 +1,159 @@
+{
+  "task": "ST2",
+  "data": "D:\\Ai_in_Action\\K5-L3B-Track4-DAY27-NguyenAnhTu-2A202604088-SyntheticSim2Real\\data\\my_data",
+  "clean_gen_count": 327,
+  "selected_gen_count_each": 163,
+  "dedup_stats": {
+    "candidates_in": 445,
+    "dropped_val_leak": 25,
+    "dropped_duplicate": 93,
+    "kept_final": 327
+  },
+  "random_seed": 42,
+  "hard_selection_mean_abs_p_minus_0_5": 0.15264560004956457,
+  "random_selection_mean_abs_p_minus_0_5": 0.29105700581980787,
+  "curves": {
+    "random_50pct": [
+      {
+        "alpha": 0.0,
+        "night_rain_recall": 0.6,
+        "day_clear_f1": 0.9726775956284154,
+        "day_clear_recall": 0.9888888888888889,
+        "macro_recall": 0.8805555555555556
+      },
+      {
+        "alpha": 0.1,
+        "night_rain_recall": 0.8833333333333333,
+        "day_clear_f1": 0.9505494505494505,
+        "day_clear_recall": 0.9611111111111111,
+        "macro_recall": 0.9375
+      },
+      {
+        "alpha": 0.2,
+        "night_rain_recall": 0.9166666666666666,
+        "day_clear_f1": 0.9369863013698629,
+        "day_clear_recall": 0.95,
+        "macro_recall": 0.9430555555555554
+      },
+      {
+        "alpha": 0.3,
+        "night_rain_recall": 0.9333333333333333,
+        "day_clear_f1": 0.9289617486338798,
+        "day_clear_recall": 0.9444444444444444,
+        "macro_recall": 0.9458333333333333
+      },
+      {
+        "alpha": 0.45,
+        "night_rain_recall": 0.9666666666666667,
+        "day_clear_f1": 0.9105691056910569,
+        "day_clear_recall": 0.9333333333333333,
+        "macro_recall": 0.9527777777777778
+      },
+      {
+        "alpha": 0.65,
+        "night_rain_recall": 0.9833333333333333,
+        "day_clear_f1": 0.8773841961852862,
+        "day_clear_recall": 0.8944444444444445,
+        "macro_recall": 0.9388888888888889
+      },
+      {
+        "alpha": 0.85,
+        "night_rain_recall": 1.0,
+        "day_clear_f1": 0.8225806451612903,
+        "day_clear_recall": 0.85,
+        "macro_recall": 0.9069444444444444
+      }
+    ],
+    "hard_mining_50pct": [
+      {
+        "alpha": 0.0,
+        "night_rain_recall": 0.6,
+        "day_clear_f1": 0.9726775956284154,
+        "day_clear_recall": 0.9888888888888889,
+        "macro_recall": 0.8805555555555556
+      },
+      {
+        "alpha": 0.1,
+        "night_rain_recall": 0.8833333333333333,
+        "day_clear_f1": 0.9534246575342465,
+        "day_clear_recall": 0.9666666666666667,
+        "macro_recall": 0.9388888888888889
+      },
+      {
+        "alpha": 0.2,
+        "night_rain_recall": 0.9166666666666666,
+        "day_clear_f1": 0.9369863013698629,
+        "day_clear_recall": 0.95,
+        "macro_recall": 0.9430555555555554
+      },
+      {
+        "alpha": 0.3,
+        "night_rain_recall": 0.9333333333333333,
+        "day_clear_f1": 0.9315068493150684,
+        "day_clear_recall": 0.9444444444444444,
+        "macro_recall": 0.9458333333333333
+      },
+      {
+        "alpha": 0.45,
+        "night_rain_recall": 0.9666666666666667,
+        "day_clear_f1": 0.9135135135135135,
+        "day_clear_recall": 0.9388888888888889,
+        "macro_recall": 0.9611111111111111
+      },
+      {
+        "alpha": 0.65,
+        "night_rain_recall": 0.9833333333333333,
+        "day_clear_f1": 0.8733153638814016,
+        "day_clear_recall": 0.9,
+        "macro_recall": 0.9402777777777778
+      },
+      {
+        "alpha": 0.85,
+        "night_rain_recall": 1.0,
+        "day_clear_f1": 0.8225806451612903,
+        "day_clear_recall": 0.85,
+        "macro_recall": 0.9152777777777777
+      }
+    ]
+  },
+  "selection": {
+    "random_50pct": {
+      "selected_alpha": 0.2,
+      "baseline_day_clear_f1": 0.9726775956284154,
+      "min_allowed_day_clear_f1": 0.9326775956284153,
+      "selected_night_rain_recall": 0.9166666666666666,
+      "selected_day_clear_f1": 0.9369863013698629,
+      "selected_day_clear_recall": 0.95,
+      "eligible_alphas": [
+        0.0,
+        0.1,
+        0.2
+      ],
+      "rejected_alphas": [
+        0.3,
+        0.45,
+        0.65,
+        0.85
+      ]
+    },
+    "hard_mining_50pct": {
+      "selected_alpha": 0.2,
+      "baseline_day_clear_f1": 0.9726775956284154,
+      "min_allowed_day_clear_f1": 0.9326775956284153,
+      "selected_night_rain_recall": 0.9166666666666666,
+      "selected_day_clear_f1": 0.9369863013698629,
+      "selected_day_clear_recall": 0.95,
+      "eligible_alphas": [
+        0.0,
+        0.1,
+        0.2
+      ],
+      "rejected_alphas": [
+        0.3,
+        0.45,
+        0.65,
+        0.85
+      ]
+    }
+  }
+}

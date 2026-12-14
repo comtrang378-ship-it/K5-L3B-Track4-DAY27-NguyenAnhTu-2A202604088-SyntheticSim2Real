@@ -2,15 +2,22 @@
 from __future__ import annotations
 
 import numpy as np
-
+import math
 
 def cosine_sim_matrix(A: np.ndarray, B: np.ndarray) -> np.ndarray:
-    """Tính ma trận độ tương đồng cosine kích thước (N, M) giữa A (N, D) và B (M, D).
+    """Tính ma trận độ tương đồng cosine kích thước (N, M) giữa A (N, D) và B (M, D)."""
+    A = np.asarray(A, dtype=float)
+    B = np.asarray(B, dtype=float)
 
-    An toàn với vector không (chia cho max(||v||_2, 1e-12)).
-    Ví dụ: A = [[1, 0]], B = [[1, 1], [0, 2]] -> [[0.707107, 0.0]].
-    """
-    raise NotImplementedError("TODO CP3: cosine_sim_matrix")
+    # Chuẩn hóa từng vector
+    A_norm = np.linalg.norm(A, axis=1, keepdims=True)
+    B_norm = np.linalg.norm(B, axis=1, keepdims=True)
+
+    A_safe = A / np.maximum(A_norm, 1e-12)
+    B_safe = B / np.maximum(B_norm, 1e-12)
+
+    # (N, M)
+    return A_safe @ B_safe.T
 
 
 def dedup_and_decontaminate(
@@ -20,29 +27,78 @@ def dedup_and_decontaminate(
     dup_thresh: float = 0.95,
     leak_thresh: float = 0.95,
 ) -> tuple[np.ndarray, dict]:
-    """Khử rò rỉ sang tập kiểm định thật (decontamination) và khử trùng lặp nội bộ (near-dedup).
+    """Khử rò rỉ sang tập kiểm định thật và khử trùng lặp nội bộ."""
+    embs = np.asarray(embs, dtype=float)
+    candidate_mask = np.asarray(candidate_mask, dtype=bool)
+    val_embs = np.asarray(val_embs, dtype=float)
 
-    Quy tắc theo thứ tự trên các mẫu có `candidate_mask[i] == True`:
-        1. Chống rò rỉ: nếu độ tương đồng cosine lớn nhất giữa mẫu i và `val_embs` >= `leak_thresh`
-           (khi `len(val_embs) > 0`), loại mẫu i và tăng `dropped_val_leak`.
-        2. Khử trùng lặp tham lam theo thứ tự chỉ số tăng dần: duyệt các ứng viên còn lại,
-           giữ mẫu i nếu chưa có mẫu nào đã giữ trước đó có cosine similarity với i >= `dup_thresh`;
-           ngược lại loại mẫu i và tăng `dropped_duplicate`.
+    n = len(embs)
+    final_keep = np.zeros(n, dtype=bool)
 
-    Trả về `(final_keep_mask, stats)` với `stats` gồm:
-        `candidates_in`, `dropped_val_leak`, `dropped_duplicate`, `kept_final`.
-    """
-    raise NotImplementedError("TODO CP3: dedup_and_decontaminate")
+    cand_indices = np.where(candidate_mask)[0]
+    candidates_in = len(cand_indices)
+
+    dropped_val_leak = 0
+    dropped_duplicate = 0
+
+    # 1. Decontamination (chống rò rỉ)
+    surviving = []
+    if len(val_embs) > 0 and candidates_in > 0:
+        # max cosine với val
+        sim_to_val = cosine_sim_matrix(embs[cand_indices], val_embs)  # (C, V)
+        max_sim = sim_to_val.max(axis=1) if sim_to_val.size > 0 else np.zeros(len(cand_indices))
+
+        for idx, i in enumerate(cand_indices):
+            if max_sim[idx] >= leak_thresh:
+                dropped_val_leak += 1
+            else:
+                surviving.append(i)
+    else:
+        surviving = list(cand_indices)
+
+    # 2. Near-dedup tham lam theo thứ tự chỉ số tăng dần
+    kept_so_far = []  # danh sách chỉ số đã giữ
+
+    for i in surviving:
+        if len(kept_so_far) == 0:
+            kept_so_far.append(i)
+            final_keep[i] = True
+            continue
+
+        # cosine với các mẫu đã giữ
+        sim_to_kept = cosine_sim_matrix(embs[[i]], embs[kept_so_far])  # (1, K)
+        max_sim_kept = float(sim_to_kept.max()) if sim_to_kept.size > 0 else 0.0
+
+        if max_sim_kept >= dup_thresh:
+            dropped_duplicate += 1
+        else:
+            kept_so_far.append(i)
+            final_keep[i] = True
+
+    stats = {
+        "candidates_in": candidates_in,
+        "dropped_val_leak": dropped_val_leak,
+        "dropped_duplicate": dropped_duplicate,
+        "kept_final": int(np.sum(final_keep)),
+    }
+    return final_keep, stats
 
 
 def effective_sample_size(weights: np.ndarray) -> float:
-    """Tính cỡ mẫu hiệu dụng Kish: ESS = (sum w_i)^2 / sum(w_i^2) cho trọng số không âm.
+    """Tính cỡ mẫu hiệu dụng Kish: ESS = (sum w)^2 / sum(w^2)."""
+    weights = np.asarray(weights, dtype=float)
+    if weights.size == 0:
+        return 0.0
 
-    Ví dụ (Slide 95): 980 mẫu trọng số 1 và 20 mẫu hiếm lặp lại ×10 (trọng số 10):
-    tổng số lượt mẫu = 1180, nhưng sum(w^2) = 980 + 2000 = 2980 -> ESS = 1180^2 / 2980 ≈ 467.25.
-    Trả về 0.0 nếu mảng rỗng hoặc tổng trọng số <= 0.
-    """
-    raise NotImplementedError("TODO CP3: effective_sample_size")
+    s = float(np.sum(weights))
+    if s <= 0:
+        return 0.0
+
+    s2 = float(np.sum(weights ** 2))
+    if s2 <= 0:
+        return 0.0
+
+    return (s * s) / s2
 
 
 def select_informative_budget(
@@ -52,18 +108,55 @@ def select_informative_budget(
     budget_k: int = 120,
     min_class_ratio: float = 0.40,
 ) -> np.ndarray:
-    """Chọn tối đa `budget_k` mẫu hữu ích nhất (bất định cao nhất) từ các mẫu đã qua lọc `keep_mask`,
-    đồng thời bảo đảm cân bằng lớp (Active / Hard-Example Curation dưới ngân sách cố định).
+    """Chọn tối đa budget_k mẫu bất định cao nhất, có cân bằng lớp."""
+    labels = np.asarray(labels)
+    v1_probs = np.asarray(v1_probs, dtype=float)
+    keep_mask = np.asarray(keep_mask, dtype=bool)
 
-    Độ bất định của mẫu i dưới model hiện tại `v1`: `u_i = 1.0 - |2 * p_i - 1.0|` (cao nhất bằng 1.0 khi p = 0.5).
-    Quy tắc chọn tất định:
-        1. Chỉ xét các chỉ số `i` có `keep_mask[i] == True`. Nếu tổng số ứng viên <= `budget_k`, giữ toàn bộ.
-        2. Tách ứng viên thành 2 nhóm `pos` (`label == 1`) và `neg` (`label == 0`), mỗi nhóm sắp xếp theo
-           `u_i` GIẢM DẦN (hoà thì chỉ số `i` nhỏ hơn đứng trước).
-        3. Định mức tối thiểu mỗi lớp: `q = int(math.floor(budget_k * min_class_ratio))`.
-           Lấy trước tối đa `q` mẫu đầu từ `pos` và tối đa `q` mẫu đầu từ `neg`.
-        4. Phần ngân sách còn dư (`budget_k - len(chosen)`) lấy tiếp từ các ứng viên chưa chọn của cả hai lớp
-           theo `u_i` GIẢM DẦN (hoà thì chỉ số `i` nhỏ hơn đứng trước).
-        5. Trả về mảng bool `selected_mask` dài bằng `len(labels)`.
-    """
-    raise NotImplementedError("TODO CP3: select_informative_budget")
+    n = len(labels)
+    selected = np.zeros(n, dtype=bool)
+
+    cand_idx = np.where(keep_mask)[0]
+    if len(cand_idx) == 0:
+        return selected
+
+    # Nếu số ứng viên <= budget → lấy hết
+    if len(cand_idx) <= budget_k:
+        selected[cand_idx] = True
+        return selected
+
+    # Độ bất định: u = 1 - |2p - 1|
+    uncertainty = 1.0 - np.abs(2.0 * v1_probs - 1.0)
+
+    # Tách pos / neg
+    pos_idx = [i for i in cand_idx if labels[i] == 1]
+    neg_idx = [i for i in cand_idx if labels[i] == 0]
+
+    # Sắp xếp theo uncertainty giảm dần, hòa thì chỉ số nhỏ hơn đứng trước
+    def sort_key(i):
+        return (-uncertainty[i], i)
+
+    pos_idx = sorted(pos_idx, key=sort_key)
+    neg_idx = sorted(neg_idx, key=sort_key)
+
+    # Định mức tối thiểu mỗi lớp
+    q = int(math.floor(budget_k * min_class_ratio))
+
+    chosen = []
+
+    # Lấy trước tối đa q mẫu từ mỗi lớp
+    take_pos = min(q, len(pos_idx))
+    take_neg = min(q, len(neg_idx))
+
+    chosen.extend(pos_idx[:take_pos])
+    chosen.extend(neg_idx[:take_neg])
+
+    # Phần còn lại: gộp tất cả chưa chọn, sắp theo uncertainty
+    remaining = [i for i in cand_idx if i not in set(chosen)]
+    remaining = sorted(remaining, key=sort_key)
+
+    still_need = budget_k - len(chosen)
+    chosen.extend(remaining[:still_need])
+
+    selected[chosen] = True
+    return selected
